@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        a {
+            text-decoration: none;
+            color: #1a73e8;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+
+{% if user.is_authenticated %}
+    <p>
+        Hello, <strong>{{ user.username }}</strong> |
+        <a href="{% url 'account_logout' %}">Logout</a>
+    </p>
+{% else %}
+    <p>
+        <a href="{% url 'account_login' %}">Login</a> |
+        <a href="{% url 'account_signup' %}">Sign Up</a>
+    </p>
+{% endif %}
+
+<hr>
+
+
+{% if data %}
+<table>
+    <tr>
+        <th>Title</th>
+        <th>Writer</th>
+        <th>Content</th>
+        <th colspan="3">Actions</th>
+    </tr>
+
+    {% for obj in data %}
+    <tr>
+        <td>{{ obj.title }}</td>
+        <td>{{ obj.writer }}</td>
+        <td>{{ obj.content }}</td>
+        <td><a href="{% url 'read_one' id=obj.id %}">Read</a></td>
+        <td><a href="{% url 'update_one' id=obj.id %}">Update</a></td>
+        <td><a href="{% url 'delete_one' id=obj.id %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+    <h3>No blogs found</h3>
+{% endif %}
+
+<hr>
+
+
+{% if user.is_authenticated %}
+    <h2>Create New Blog</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit</button>
+    </form>
+{% else %}
+    <p>
+        You must <a href="{% url 'account_login' %}">login</a> to create a blog.
+    </p>
+{% endif %}
+
+</body>
+</html>
